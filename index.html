@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facture CMO_VISTAND</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .print-button {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .print-btn {
+            background: linear-gradient(90deg, #001f5c, #1a7f2e);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .print-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .print-btn:active {
+            transform: translateY(0);
+        }
+        
+        .download-btn {
+            background: #1a7f2e;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .download-btn:active {
+            transform: translateY(0);
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 35px;
+            border-bottom: 4px solid #1a7f2e;
+            padding-bottom: 20px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logo-img {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+        }
+        
+        .clinic-info h1 {
+            color: #001f5c;
+            font-size: 26px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .clinic-info p {
+            color: #555;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 2px;
+        }
+        
+        .clinic-info p strong {
+            color: #1a7f2e;
+        }
+        
+        .invoice-info {
+            text-align: right;
+            font-size: 12px;
+        }
+        
+        .invoice-info p {
+            margin-bottom: 6px;
+            color: #333;
+        }
+        
+        .invoice-info strong {
+            color: #001f5c;
+            font-size: 13px;
+        }
+        
+        .invoice-number {
+            background: linear-gradient(90deg, #001f5c, #1a7f2e);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+        
+        .parties {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        
+        .party {
+            font-size: 12px;
+        }
+        
+        .party-label {
+            font-weight: bold;
+            color: white;
+            background: #1a7f2e;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            border-radius: 3px;
+        }
+        
+        .party p {
+            margin-bottom: 4px;
+            color: #333;
+        }
+        
+        .party p strong {
+            color: #001f5c;
+        }
+        
+        .consultation-details {
+            grid-column: 1 / -1;
+            background: #f0f7f2;
+            padding: 15px;
+            border-left: 5px solid #1a7f2e;
+            border-radius: 3px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+        
+        .consultation-details h3 {
+            color: #001f5c;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .detail-item {
+            background: white;
+            padding: 10px;
+            border-radius: 3px;
+            border-left: 3px solid #1a7f2e;
+        }
+        
+        .detail-item strong {
+            color: #001f5c;
+            display: block;
+            margin-bottom: 3px;
+        }
+        
+        .detail-item span {
+            color: #555;
+            font-size: 11px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            font-size: 12px;
+        }
+        
+        thead {
+            background: linear-gradient(90deg, #001f5c, #1a7f2e);
+            color: white;
+        }
+        
+        th {
+            padding: 13px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 11px 13px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        tbody tr:hover {
+            background: #f0f7f2;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .text-right {
+            text-align: right;
+        }
+        
+        .amount {
+            font-weight: 600;
+            color: #1a7f2e;
+        }
+        
+        .totals {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 30px;
+        }
+        
+        .totals-table {
+            width: 320px;
+        }
+        
+        .totals-table tr td {
+            padding: 10px 13px;
+            border: none;
+        }
+        
+        .totals-table tr td:first-child {
+            text-align: left;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .totals-table tr td:last-child {
+            text-align: right;
+            font-weight: 600;
+            color: #1a7f2e;
+        }
+        
+        .subtotal-row td {
+            border-bottom: 1px solid #ddd;
+            padding: 8px 13px;
+        }
+        
+        .tax-row td {
+            padding: 10px 13px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .total-row {
+            
+            color: white;
+        }
+        
+        .total-row td {
+            padding: 14px 13px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        
+        .footer {
+            border-top: 2px solid #1a7f2e;
+            padding-top: 20px;
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+        }
+        
+        .notes {
+            background: linear-gradient(90deg, #f0f7f2, #f5f5f5);
+            padding: 14px;
+            border-left: 5px solid #1a7f2e;
+            margin-bottom: 20px;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+        
+        .notes strong {
+            color: #001f5c;
+        }
+        
+        .status-paid {
+            background: #1a7f2e;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 11px;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .print-button {
+                display: none;
+            }
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Boutons d'impression -->
+    <div class="print-button">
+        <button class="print-btn" onclick="imprimerFacture()">🖨️ Imprimer</button>
+        <button class="download-btn" onclick="telechargerPDF()">⬇️ Télécharger PDF</button>
+    </div>
+    
+    <div class="container" id="facture">
+        <!-- En-tête -->
+        <div class="header">
+            <div class="logo-section">
+                <img src="C:\Users\kdjan\Downloads\Facture\logo.jpg" alt="CMO_VISTAND Logo" class="logo-img">
+                <div class="clinic-info">
+                    <h1>CMO_VISTAND</h1>
+                    <p><strong>Services Médicaux Cardiologiques</strong></p>
+                    <p>Adresse: Rue de la Santé, Abidjan, Côte d'Ivoire</p>
+                    <p>Tél: +225 XX XX XX XX | Email: contact@cmovistand.ci</p>
+                    <p>Licence Médicale: CM-2024-001234</p>
+                </div>
+            </div>
+            <div class="invoice-info">
+                <div class="invoice-number">FACTURE</div>
+                <p><strong>N°:</strong> FAC-CMO-2024-001</p>
+                <p><strong>Date:</strong> 15 Novembre 2024</p>
+                <p><strong>Échéance:</strong> 30 Novembre 2024</p>
+                <p><strong>Statut:</strong> <span class="status-paid">PAYÉE</span></p>
+            </div>
+        </div>
+        
+        <!-- Parties -->
+        <div class="parties">
+            <div class="party">
+                <div class="party-label">PRESTATAIRE</div>
+                <p><strong>Dr. MOUSTAPHA Diakite</strong></p>
+                <p>Cardiologue Agréé</p>
+                <p>Spécialité: Cardiologie</p>
+                
+                <p>Numéro d'Accréditation: ACC-2024-9876</p>
+            </div>
+            <div class="party">
+                <div class="party-label">PATIENT / CLIENT</div>
+                <p><strong>Ama Osei</strong></p>
+                <p>Âge: 52 ans | Sexe: Femme</p>
+                <p>Profession: Cadre Commercial</p>
+                <p>Assurance: Viva Côte d'Ivoire Insurance</p>
+                <p>Police: POL-2024-98765</p>
+            </div>
+            
+            <!-- Détails de la consultation cardiologique -->
+            <div class="consultation-details">
+                <h3>📋 DÉTAILS DE LA CONSULTATION CARDIOLOGIQUE</h3>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <strong>Motif de Consultation</strong>
+                        <span>Palpitations et dyspnée d'effort</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Antécédents Médicaux</strong>
+                        <span>HTA (traitée), Diabète type 2</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Facteurs de Risque</strong>
+                        <span>Tabagisme, Dyslipidémie, Surpoids (IMC: 28.5)</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Constantes Vitales</strong>
+                        <span>TA: 145/90 mmHg | FC: 82 bpm | Poids: 75 kg</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Examen Clinique</strong>
+                        <span>Souffle systolique Grade II/VI au foyer mitral</span>
+                    </div>
+                    <div class="detail-item">
+                        <strong>Diagnostic</strong>
+                        <span>Insuffisance Mitrale Grade II + HTA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tableau des services -->
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 45%;">Examen / Acte Cardiologique</th>
+                    <th class="text-center" style="width: 15%;">Quantité</th>
+                    <th class="text-right" style="width: 20%;">Prix Unitaire</th>
+                    <th class="text-right" style="width: 20%;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Consultation Cardiologique Approfondie</td>
+                    <td class="text-center">1</td>
+                    <td class="text-right">25 000 FCFA</td>
+                    <td class="text-right amount">25 000 FCFA</td>
+                </tr>
+                <tr>
+                    <td>Électrocardiogramme (ECG) 12 dérivations</td>
+                    <td class="text-center">1</td>
+                    <td class="text-right">12 000 FCFA</td>
+                    <td class="text-right amount">12 000 FCFA</td>
+                </tr>
+                <tr>
+                    <td>Échocardiographie Transthoracique</td>
+                    <td class="text-center">1</td>
+                    <td class="text-right">35 000 FCFA</td>
+                    <td class="text-right amount">35 000 FCFA</td>
+                </tr>
+                <tr>
+                    <td>Bilan Biologique Complet (Lipides, Glucose, Reins)</td>
+                    <td class="text-center">1</td>
+                    <td class="text-right">18 000 FCFA</td>
+                    <td class="text-right amount">18 000 FCFA</td>
+                </tr>
+                <tr>
+                    <td>Troponine I et BNP (Marqueurs Cardiaques)</td>
+                    <td class="text-center">1</td>
+                    <td class="text-right">9 500 FCFA</td>
+                    <td class="text-right amount">9 500 FCFA</td>
+                </tr>
+                <tr>
+                    <td>Rapport Cardiologique Détaillé et Recommandations</td>
+                    <td class="text-center">1</td>
+                    <td class="text-right">6 500 FCFA</td>
+                    <td class="text-right amount">6 500 FCFA</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <!-- Notes -->
+        <div class="notes">
+            <strong>Remarques Importantes:</strong> Les résultats des examens complémentaires confirment une insuffisance mitrale modérée. Un suivi régulier avec échocardiographie annuelle est recommandé. Traitement médical initié (ACE-inhibiteur + diurétique). Consulter rapidement en cas de dyspnée aggravée ou douleur thoracique persistante. Les données biologiques seront transmises à votre médecin traitant.
+        </div>
+        
+        <!-- Totaux -->
+        <div class="totals">
+            <table class="totals-table">
+                <tr class="subtotal-row">
+                    <td>Sous-total</td>
+                    <td>106 000 FCFA</td>
+                </tr>
+                <tr class="tax-row">
+                    <td>TVA (18%)</td>
+                    <td>19 080 FCFA</td>
+                </tr>
+                <tr class="total-row">
+                    <td>MONTANT TOTAL</td>
+                    <td>125 080 FCFA</td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- Pied de page -->
+        <div class="footer">
+            <p><strong>Moyens de Paiement:</strong> Espèces • Virement bancaire (Banque de Côte d'Ivoire - Compte: 1234567890) • Cartes bancaires • Mobile Money</p>
+            <p style="margin-top: 10px;">Pour toute question concernant cette facture ou les résultats médicaux, veuillez nous contacter dans les 30 jours.</p>
+            <p style="margin-top: 12px; color: #999; font-weight: 500;">© 2024 CMO_VISTAND - Votre Santé Cardiaque, Notre Priorité</p>
+        </div>
+    </div>
+
+    <script>
+        function imprimerFacture() {
+            window.print();
+        }
+        
+        function telechargerPDF() {
+            const element = document.getElementById('facture');
+            const opt = {
+                margin: 10,
+                filename: 'Facture_CMO_VISTAND_2024.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+            };
+            
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
